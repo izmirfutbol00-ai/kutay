@@ -1,0 +1,39 @@
+name: HTML to EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Dosyalari indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Neutralinojs projesini hazirla
+        run: |
+          npm install -g @neutralinojs/neu
+          neu create temp-app
+          rm -rf temp-app/resources/*
+          cp index.html temp-app/resources/
+          if [ -f "style.css" ]; then cp style.css temp-app/resources/; fi
+          if [ -f "script.js" ]; then cp script.js temp-app/resources/; fi
+        shell: bash
+
+      - name: EXE derle
+        run: |
+          cd temp-app
+          neu build --release
+        shell: bash
+
+      - name: EXE paketini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe-app
+          path: temp-app/dist/temp-app/*
+          
